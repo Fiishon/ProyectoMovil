@@ -1,0 +1,109 @@
+<div class="container">
+  <div class="header-flex">
+    <h2>Administración de Unidades</h2>
+  </div>
+  
+  <!-- Selección de Materia -->
+  <div class="filter-section form-group">
+    <label>Selecciona una Materia:</label>
+    <select (change)="onMateriaChange($event)" class="form-control">
+      <option value="">-- Seleccionar --</option>
+      <option *ngFor="let mat of materias" [value]="mat.id">{{ mat.nombre }}</option>
+    </select>
+  </div>
+
+  <!-- Contenido Principal -->
+  <div *ngIf="selectedMateriaId">
+    
+    <div class="list-header">
+      <h3>Unidades del Curso</h3>
+      <button class="btn-primary" (click)="openAddModal()">+ Agregar Unidad</button>
+    </div>
+
+    <div *ngIf="isLoading" class="loading-state">
+      <p>Cargando unidades...</p>
+    </div>
+
+    <!-- Listado -->
+    <div *ngIf="!isLoading" class="units-list">
+      <div *ngFor="let uni of unidades" class="item-row clickable" (click)="openEditModal(uni)">
+        
+        <div class="unit-info">
+          <span class="orden-badge">#{{ uni.orden }}</span>
+          <span class="unit-name">{{ uni.nombre }}</span>
+        </div>
+
+        <div class="actions">
+          <button (click)="confirmDelete(uni.id, $event)" class="btn-icon delete" title="Eliminar">🗑️</button>
+        </div>
+      </div>
+
+      <div *ngIf="unidades.length === 0" class="empty-state">
+        <p>No hay unidades registradas para esta materia.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- MODAL CREACIÓN/EDICIÓN -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      
+      <div class="modal-header">
+        <h3>{{ modalTitle }}</h3>
+        <button class="btn-close" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="unidadForm" (ngSubmit)="saveUnidad()">
+          
+          <div class="options-grid" style="grid-template-columns: 1fr 3fr;">
+            <div class="form-group">
+              <label>Orden</label>
+              <input type="number" formControlName="orden" class="form-control" min="1">
+            </div>
+            
+            <div class="form-group">
+              <label>Nombre de la Unidad <span style="color: red">*</span></label>
+              <input type="text" formControlName="nombre" class="form-control" placeholder="Ej: Introducción a Java">
+              <small *ngIf="unidadForm.get('nombre')?.invalid && unidadForm.get('nombre')?.touched" style="color:red;">Requerido</small>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeModal()">Cerrar</button>
+            <button type="submit" class="btn-primary" [disabled]="unidadForm.invalid">
+              {{ isEditing ? 'Guardar' : 'Crear' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN DE BORRADO -->
+  <div class="modal-overlay" *ngIf="showDeleteModal">
+    <div class="modal-card delete-modal">
+      <div class="modal-header-danger">
+        <h3>🗑️ Eliminar Unidad</h3>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de eliminar esta unidad?</p>
+        <p class="modal-warning">Se eliminarán todos los subtemas asociados.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeDeleteModal()">Cancelar</button>
+        <button class="btn-danger-confirm" (click)="deleteUnidad()">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div class="toast-container" [class.show]="notification.show" [class.error]="notification.type === 'error'">
+    <span class="toast-icon">{{ notification.type === 'success' ? '✅' : '❌' }}</span>
+    <span class="toast-message">{{ notification.message }}</span>
+  </div>
+
+</div>

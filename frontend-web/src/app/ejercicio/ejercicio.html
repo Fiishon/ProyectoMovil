@@ -1,0 +1,154 @@
+<div class="container">
+  <h2>Gestión de Retos de Programación</h2>
+  
+  <!-- FILTROS JERÁRQUICOS -->
+  <div class="form-section" style="margin-top: 0; margin-bottom: 30px;">
+    <h3>📍 Selecciona el Subtema</h3>
+    <div class="options-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+      
+      <div class="form-group">
+        <label>Materia</label>
+        <select (change)="onMateriaChange($event)" class="form-control">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let m of materias" [value]="m.id">{{ m.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Unidad</label>
+        <select (change)="onUnidadChange($event)" class="form-control" [disabled]="!selectedMateriaId">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let u of unidades" [value]="u.id">{{ u.titulo || u.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Subtema</label>
+        <select (change)="onSubtemaChange($event)" class="form-control" [disabled]="!selectedUnidadId">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let s of subtemas" [value]="s.id">{{ s.titulo }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <p *ngIf="isLoading" style="text-align: center; color: #7f8c8d;">Cargando ejercicios...</p>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <div *ngIf="selectedSubtemaId">
+    
+    <!-- LISTADO DE EJERCICIOS -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h3>📋 Retos Disponibles ({{ ejerciciosFiltrados.length }})</h3>
+    </div>
+
+    <div *ngIf="ejerciciosFiltrados.length === 0" class="empty-state-msg" style="margin-top: 0; margin-bottom: 30px; padding: 20px;">
+      <p>No hay ejercicios de código creados para este subtema aún.</p>
+    </div>
+
+    <ul>
+      <li *ngFor="let ex of ejerciciosFiltrados" class="item-row ejercicio-card">
+        
+        <div style="flex: 1; padding-right: 20px;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+            <span class="dificultad-badge" [ngClass]="ex.dificultad">
+              {{ ex.dificultad | titlecase }}
+            </span>
+            <span class="exercise-title">{{ ex.titulo }}</span>
+          </div>
+          
+          <p class="desc-preview">{{ ex.descripcion | slice:0:100 }}<span *ngIf="ex.descripcion.length > 100">...</span></p>
+          
+          <div class="code-preview-mini" *ngIf="ex.starter_code">
+            <code>{{ ex.starter_code | slice:0:60 }}...</code>
+          </div>
+        </div>
+        
+        <div class="actions">
+          <button (click)="editEjercicio(ex)" class="btn-icon" title="Editar">✏️</button>
+          <button (click)="deleteEjercicio(ex.id)" class="btn-danger btn-icon" title="Eliminar">🗑️</button>
+        </div>
+      </li>
+    </ul>
+
+    <!-- FORMULARIO -->
+    <div class="form-section active-form">
+      <h3 style="border-bottom: 1px solid #ddd; padding-bottom: 15px; margin-bottom: 20px;">
+        {{ isEditing ? '✏️ Editar Reto' : '➕ Nuevo Reto de Código' }}
+      </h3>
+      
+      <form [formGroup]="ejercicioForm" (ngSubmit)="onSubmit()">
+        
+        <div class="options-grid" style="grid-template-columns: 2fr 1fr; gap: 20px;">
+          <div class="form-group">
+            <label>Título del Ejercicio <span style="color: red">*</span></label>
+            <input type="text" formControlName="titulo" class="form-control" placeholder="Ej: Suma de dos números" />
+            <small *ngIf="ejercicioForm.get('titulo')?.invalid && ejercicioForm.get('titulo')?.touched" style="color:red;">Requerido</small>
+          </div>
+
+          <div class="form-group">
+            <label>Dificultad <span style="color: red">*</span></label>
+            <select formControlName="dificultad" class="form-control">
+              <option value="facil">Fácil 🟢</option>
+              <option value="medio">Medio 🟡</option>
+              <option value="dificil">Difícil 🔴</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Descripción del Problema <span style="color: red">*</span></label>
+          <textarea formControlName="descripcion" class="form-control" rows="4" placeholder="Explica qué debe resolver el estudiante..."></textarea>
+          <small *ngIf="ejercicioForm.get('descripcion')?.invalid && ejercicioForm.get('descripcion')?.touched" style="color:red;">Requerido</small>
+        </div>
+
+        <div class="form-group">
+          <label>Código Inicial (Starter Code)</label>
+          <textarea formControlName="starter_code" class="form-control code-editor" rows="6" placeholder="// Código inicial..."></textarea>
+        </div>
+
+        <div style="margin-top: 25px; display: flex; gap: 15px;">
+          <button type="submit" [disabled]="ejercicioForm.invalid" class="btn-primary">
+            {{ isEditing ? 'Guardar Cambios' : 'Crear Ejercicio' }}
+          </button>
+          
+          <button type="button" *ngIf="isEditing" (click)="resetForm()" class="btn-cancel">
+            Cancelar
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+
+  <div *ngIf="!selectedSubtemaId && !isLoading" class="empty-state-msg">
+    <p>👈 Selecciona Materia, Unidad y Subtema para gestionar los ejercicios.</p>
+  </div>
+
+  <!-- --- COMPONENTES VISUALES --- -->
+
+  <!-- 1. NOTIFICACIÓN TOAST -->
+  <div class="toast-container" [class.show]="notification.show" [class.error]="notification.type === 'error'">
+    <span class="toast-icon">{{ notification.type === 'success' ? '✅' : '❌' }}</span>
+    <span class="toast-message">{{ notification.message }}</span>
+  </div>
+
+  <!-- 2. MODAL DE CONFIRMACIÓN DE BORRADO -->
+  <div class="modal-overlay" *ngIf="showDeleteModal">
+    <div class="modal-card delete-modal">
+      <div class="modal-header-danger">
+        <h3>🗑️ Eliminar Ejercicio</h3>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas eliminar este reto de programación?</p>
+        <p class="modal-warning">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeDeleteModal()">Cancelar</button>
+        <button class="btn-danger-confirm" (click)="confirmDelete()">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+</div>

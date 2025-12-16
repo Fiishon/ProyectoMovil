@@ -1,0 +1,374 @@
+/* =========================================================
+   Estilos Globales para Paneles de Administración (Moderno)
+   ========================================================= */
+
+/* Tipografía y Fondo General */
+:host {
+  font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; /* Fuente más moderna */
+  color: #2d3748; /* Gris oscuro suave */
+  display: block;
+  background-color: #f8fafc; /* Fondo muy claro para la página */
+  min-height: 100vh;
+  padding: 20px;
+}
+
+/* Contenedor Principal */
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 40px;
+  background-color: #ffffff;
+  border-radius: 12px; /* Bordes más redondeados */
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1); /* Sombra suave y profunda */
+  border-top: none; /* Quitamos el borde superior estilo antiguo */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decoración superior sutil */
+.container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 6px;
+  background: linear-gradient(90deg, #3498db, #8e44ad); /* Gradiente moderno */
+}
+
+/* Títulos */
+h2 {
+  color: #1a202c;
+  border-bottom: 2px solid #edf2f7;
+  padding-bottom: 20px;
+  margin-bottom: 30px;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+h3 {
+  color: #4a5568;
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* ==================
+   Formularios y Filtros
+   ================== */
+.form-group {
+  margin-bottom: 24px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #4a5568;
+  font-size: 0.9rem;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: all 0.2s ease-in-out;
+  box-sizing: border-box;
+  background-color: #fff;
+  color: #2d3748;
+}
+
+.form-control:hover {
+  border-color: #cbd5e0;
+}
+
+.form-control:focus {
+  border-color: #3498db;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.15); /* Ring de foco más suave */
+}
+
+.form-control:disabled {
+  background-color: #f7fafc;
+  color: #a0aec0;
+  cursor: not-allowed;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 140px;
+  line-height: 1.6;
+}
+
+/* Secciones de Formularios (Cajas grises) */
+.form-section {
+  background-color: #f8fafc;
+  padding: 30px;
+  border-radius: 12px;
+  border: 1px solid #edf2f7;
+  margin-top: 30px;
+}
+
+/* Grid para Opciones (Filtros) */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); /* Responsive */
+  gap: 20px;
+  margin-bottom: 10px;
+}
+
+/* ==================
+   Botones
+   ================== */
+button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #3498db;
+  color: white;
+  box-shadow: 0 2px 4px rgba(52, 152, 219, 0.2);
+}
+
+button:hover {
+  background-color: #2980b9;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 6px rgba(52, 152, 219, 0.3);
+}
+
+button:active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+button:disabled {
+  background-color: #cbd5e0;
+  color: #fff;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Botón Rojo (Eliminar) */
+.btn-danger {
+  background-color: #fff;
+  color: #e53e3e;
+  border: 1px solid #e53e3e;
+  box-shadow: none;
+}
+
+.btn-danger:hover {
+  background-color: #e53e3e;
+  color: white;
+  box-shadow: 0 4px 6px rgba(229, 62, 62, 0.3);
+}
+
+/* Botón Gris (Cancelar) */
+button[type="button"].btn-cancel {
+  background-color: transparent;
+  color: #718096;
+  border: 1px solid #cbd5e0;
+  box-shadow: none;
+  margin-left: 10px;
+}
+
+button[type="button"].btn-cancel:hover {
+  background-color: #f7fafc;
+  color: #4a5568;
+  border-color: #a0aec0;
+}
+
+/* ==================
+   Listas y Items
+   ================== */
+ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background-color: #fff;
+  border: 1px solid #edf2f7;
+  margin-bottom: 12px;
+  border-radius: 10px;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.item-row:hover {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  transform: translateY(-2px);
+  border-color: #cbd5e0;
+}
+
+/* Badge de Video */
+.video-badge {
+  display: inline-flex;
+  align-items: center;
+  background-color: #ebf8ff; /* Azul muy claro */
+  color: #3182ce; /* Azul vibrante */
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  margin-left: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid #bee3f8;
+}
+
+/* ==================
+   Estilos específicos de Teorias (Modernizados)
+   ================== */
+
+/* Tarjeta de "Ya existe" */
+.existing-card {
+  background-color: #ffffff;
+  border: 1px solid #c6f6d5; /* Verde claro */
+  border-left: 6px solid #48bb78; /* Verde vibrante */
+  border-radius: 8px;
+  padding: 30px;
+  margin-bottom: 30px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.existing-card h3 {
+  color: #2f855a;
+  margin-bottom: 8px;
+}
+
+/* Caja de vista previa */
+.preview-box {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 20px;
+  border-radius: 8px;
+  margin-top: 25px;
+}
+
+/* Estilo textarea de vista previa (Moderno) */
+.preview-textarea {
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0;
+  color: #4a5568;
+  resize: none;
+  cursor: default;
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+  min-height: 120px;
+  font-family: 'Menlo', 'Monaco', 'Consolas', 'Liberation Mono', 'Courier New', monospace;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  padding: 15px;
+  border-radius: 6px;
+}
+
+.preview-textarea:focus {
+  outline: none;
+  border-color: #e2e8f0;
+  box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+}
+
+/* Formulario activo */
+.active-form {
+  border: 1px solid #bee3f8;
+  border-top: 5px solid #3498db;
+  background-color: #fff;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  animation: slideUpFade 0.4s ease-out;
+}
+
+/* Mensaje Vacío */
+.empty-state-msg {
+  text-align: center; 
+  margin-top: 60px; 
+  padding: 40px;
+  color: #a0aec0;
+  font-size: 1.1rem;
+  border: 2px dashed #cbd5e0;
+  border-radius: 12px;
+  background-color: #f7fafc;
+}
+
+/* Animaciones */
+@keyframes slideUpFade {
+  from { 
+    opacity: 0; 
+    transform: translateY(20px); 
+  }
+  to { 
+    opacity: 1; 
+    transform: translateY(0); 
+  }
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Enlaces */
+a {
+  color: #3182ce;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+a:hover {
+  color: #2c5282;
+  text-decoration: underline;
+}
+
+/* Modal Peligro */
+.delete-modal { max-width: 400px; }
+.modal-header-danger { background-color: #e53e3e; padding: 15px 20px; color: white; }
+.modal-header-danger h3 { margin: 0; font-size: 1.1rem; }
+.btn-danger-confirm { 
+  padding: 0.75rem 1.5rem; 
+  background-color: #e53e3e; 
+  color: white; 
+  border: none; 
+  border-radius: 6px; 
+  cursor: pointer; 
+}
+.btn-danger-confirm:hover { background-color: #c53030; }
+
+/* Toast */
+.toast-container {
+  position: fixed; bottom: 30px; right: 30px; background-color: #38a169; color: white;
+  padding: 15px 25px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  display: flex; align-items: center; gap: 10px; transform: translateY(100px); opacity: 0;
+  transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index: 9999;
+}
+.toast-container.show { transform: translateY(0); opacity: 1; }
+.toast-container.error { background-color: #e53e3e; }
+
+/* Otros Modales */
+.modal-overlay {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5);
+  display: flex; justify-content: center; align-items: center; z-index: 1000; animation: fadeIn 0.2s;
+}
+.modal-card { background: white; width: 90%; border-radius: 12px; overflow: hidden; animation: slideUp 0.3s; }
+.modal-body { padding: 25px; }
+.modal-footer { padding: 15px 25px; background: #f8f9fa; display: flex; justify-content: flex-end; gap: 10px; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }

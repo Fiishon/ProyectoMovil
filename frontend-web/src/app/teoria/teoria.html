@@ -1,0 +1,105 @@
+<div class="container">
+  <h2>Gestión de Contenido Teórico</h2>
+  
+  <div class="form-section" style="margin-top: 0; margin-bottom: 20px;">
+    <h3>1. Selecciona el Subtema</h3>
+    <div class="options-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+      <div class="form-group">
+        <label>Materia</label>
+        <select (change)="onMateriaChange($event)" class="form-control">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let m of materias" [value]="m.id">{{ m.nombre }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Unidad</label>
+        <select (change)="onUnidadChange($event)" class="form-control" [disabled]="!selectedMateriaId">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let u of unidades" [value]="u.id">{{ u.titulo }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Subtema</label>
+        <select (change)="onSubtemaChange($event)" class="form-control" [disabled]="!selectedUnidadId">
+          <option value="">-- Seleccionar --</option>
+          <option *ngFor="let s of subtemas" [value]="s.id">{{ s.titulo }}</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <p *ngIf="isLoading" style="text-align: center; color: #7f8c8d;">Cargando datos...</p>
+
+  <div *ngIf="selectedSubtemaId && !isLoading">
+    <!-- YA EXISTE -->
+    <div *ngIf="teoriaExistente && !isEditing" class="existing-card">
+      <div style="display: flex; justify-content: space-between; align-items: start;">
+        <div>
+          <h3 style="color: #27ae60; display: flex; align-items: center; gap: 10px;">
+            ✅ Contenido Asignado
+            <span *ngIf="teoriaExistente.video_url" class="video-badge">📹 Video</span>
+          </h3>
+          <p style="margin-top: 5px; color: #7f8c8d; font-size: 0.9rem;">Este subtema ya tiene teoría.</p>
+        </div>
+        <div>
+          <button (click)="activarEdicion()" style="margin-right: 10px;">✏️ Editar</button>
+          <button (click)="confirmDelete()" class="btn-danger">🗑️ Eliminar</button>
+        </div>
+      </div>
+      <div class="preview-box">
+        <label style="font-size: 0.8rem; text-transform: uppercase; color: #95a5a6; display: block; margin-bottom: 5px;">Contenido:</label>
+        <textarea readonly class="form-control preview-textarea">{{ teoriaExistente.contenido }}</textarea>
+        <div *ngIf="teoriaExistente.video_url" style="margin-top: 15px;">
+          <label style="font-size: 0.8rem; text-transform: uppercase; color: #95a5a6;">Video URL:</label>
+          <a [href]="teoriaExistente.video_url" target="_blank" style="color: #3498db; display: block; margin-top: 2px;">{{ teoriaExistente.video_url }}</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULARIO -->
+    <div *ngIf="!teoriaExistente || isEditing" class="form-section active-form">
+      <h3 style="border-bottom: 1px solid #ddd; padding-bottom: 10px; margin-bottom: 20px;">
+        {{ isEditing ? '✏️ Editando Teoría' : '➕ Agregar Nueva Teoría' }}
+      </h3>
+      <form [formGroup]="teoriaForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label>URL de Video (Opcional)</label>
+          <input type="text" formControlName="video_url" class="form-control" placeholder="https://youtube.com/...">
+        </div>
+        <div class="form-group">
+          <label>Contenido Teórico <span style="color: red">*</span></label>
+          <textarea formControlName="contenido" class="form-control" rows="6"></textarea>
+          <small *ngIf="teoriaForm.get('contenido')?.invalid && teoriaForm.get('contenido')?.touched" style="color:red;">Requerido</small>
+        </div>
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+          <button type="submit" [disabled]="teoriaForm.invalid" class="btn-primary">
+            {{ isEditing ? 'Guardar Cambios' : 'Guardar Teoría' }}
+          </button>
+          <button type="button" *ngIf="isEditing" (click)="cancelarEdicion()" class="btn-cancel">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="!selectedSubtemaId && !isLoading" class="empty-state-msg">
+    <p>👈 Selecciona un Subtema para ver o agregar su teoría.</p>
+  </div>
+
+  <!-- MODAL BORRADO -->
+  <div class="modal-overlay" *ngIf="showDeleteModal">
+    <div class="modal-card delete-modal">
+      <div class="modal-header-danger"><h3>🗑️ Eliminar Teoría</h3></div>
+      <div class="modal-body"><p>¿Eliminar este contenido? Esta acción no se puede deshacer.</p></div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeDeleteModal()">Cancelar</button>
+        <button class="btn-danger-confirm" (click)="deleteTeoria()">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" [class.show]="notification.show" [class.error]="notification.type === 'error'">
+    <span class="toast-icon">{{ notification.type === 'success' ? '✅' : '❌' }}</span>
+    <span class="toast-message">{{ notification.message }}</span>
+  </div>
+</div>

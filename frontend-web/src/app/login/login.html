@@ -1,0 +1,67 @@
+<div class="login-container">
+  
+  <div class="login-card">
+    <div class="login-header">
+      <div class="logo-icon">🎓</div>
+      <h2>Bienvenido</h2>
+      <p>Accede al panel de administración</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      
+      <!-- Campo Correo -->
+      <div class="form-group">
+        <label for="correo">Correo Electrónico</label>
+        <div class="input-wrapper">
+          <input 
+            type="email" 
+            id="correo" 
+            formControlName="correo" 
+            placeholder="admin@ejemplo.com"
+            [class.input-error]="loginForm.get('correo')?.invalid && loginForm.get('correo')?.touched"
+          >
+          <span class="icon">✉️</span>
+        </div>
+        <small *ngIf="loginForm.get('correo')?.invalid && loginForm.get('correo')?.touched" class="error-msg">
+          Ingresa un correo válido.
+        </small>
+      </div>
+
+      <!-- Campo Contraseña -->
+      <div class="form-group">
+        <label for="contraseña">Contraseña</label>
+        <div class="input-wrapper">
+          <input 
+            type="password" 
+            id="contraseña" 
+            formControlName="contraseña" 
+            placeholder="••••••••"
+            [class.input-error]="loginForm.get('contraseña')?.invalid && loginForm.get('contraseña')?.touched"
+          >
+          <span class="icon">🔒</span>
+        </div>
+        <small *ngIf="loginForm.get('contraseña')?.invalid && loginForm.get('contraseña')?.touched" class="error-msg">
+          Mínimo 8 caracteres.
+        </small>
+      </div>
+
+      <!-- Botón Submit con Loader -->
+      <button type="submit" [disabled]="loginForm.invalid || isLoading" class="btn-submit">
+        <span *ngIf="!isLoading">Iniciar Sesión</span>
+        <div *ngIf="isLoading" class="loader"></div>
+      </button>
+
+    </form>
+    
+    <div class="login-footer">
+      <p>¿No tienes cuenta? <a href="#">Contactar Soporte</a></p>
+    </div>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST (FLOTANTE) -->
+  <div class="toast-container" [class.show]="notification.show" [class.error]="notification.type === 'error'">
+    <span class="toast-icon">{{ notification.type === 'success' ? '✅' : '❌' }}</span>
+    <span class="toast-message">{{ notification.message }}</span>
+  </div>
+
+</div>

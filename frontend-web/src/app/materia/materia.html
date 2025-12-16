@@ -1,0 +1,129 @@
+<div class="panel-container">
+  
+  <div class="panel-header">
+    <div>
+      <h2>Gestión de Materias</h2>
+      <p>Administra los cursos y asignaturas disponibles.</p>
+    </div>
+    <button class="btn-add" (click)="openAddModal()">
+      <span class="icon">+</span> Nueva Materia
+    </button>
+  </div>
+
+  <div class="table-card">
+    <div *ngIf="isLoading" class="loading-state">
+      <div class="spinner"></div>
+      <p>Cargando datos...</p>
+    </div>
+
+    <table *ngIf="!isLoading" class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Lenguaje</th>
+          <th>Descripción</th>
+          <th class="text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of materias">
+          <td>#{{ item.id }}</td>
+          <td class="font-bold">{{ item.nombre }}</td>
+          <td>
+            <!-- Chip de Lenguaje -->
+            <span class="lang-badge" 
+                  [style.border-color]="getColorLenguaje(item.lenguaje_id)"
+                  [style.color]="getColorLenguaje(item.lenguaje_id)">
+              {{ getNombreLenguaje(item.lenguaje_id) }}
+            </span>
+          </td>
+          <td class="desc-cell">{{ item.descripcion || 'Sin descripción' }}</td>
+          <td class="text-right">
+            <div class="action-buttons">
+              <button class="btn-icon edit" (click)="openEditModal(item)" title="Editar">✏️</button>
+              <button class="btn-icon delete" (click)="deleteMateria(item.id)" title="Eliminar">🗑️</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="materias.length === 0">
+          <td colspan="5" class="empty-state">No hay materias registradas.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- NOTIFICACIÓN TOAST -->
+  <div class="toast-container" [class.show]="notification.show" [class.error]="notification.type === 'error'">
+    <span class="toast-icon">{{ notification.type === 'success' ? '✅' : '❌' }}</span>
+    <span class="toast-message">{{ notification.message }}</span>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN DE BORRADO -->
+  <div class="modal-overlay" *ngIf="showDeleteModal">
+    <div class="modal-card delete-modal">
+      <div class="modal-header-danger">
+        <h3>🗑️ Eliminar Materia</h3>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de que deseas eliminar esta materia?</p>
+        <p class="modal-warning">Se eliminarán también las unidades y subtemas asociados.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeDeleteModal()">Cancelar</button>
+        <button class="btn-danger-confirm" (click)="confirmDelete()">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL EDICIÓN/CREACIÓN -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ modalTitle }}</h3>
+      <button class="btn-close" (click)="closeModal()">✕</button>
+    </div>
+    
+    <div class="modal-body">
+      <form [formGroup]="materiaForm" (ngSubmit)="saveMateria()">
+        
+        <!-- Nombre -->
+        <div class="form-group">
+          <label>Nombre de la Materia</label>
+          <input type="text" formControlName="nombre" placeholder="Ej: Fundamentos de Programación">
+          <small *ngIf="materiaForm.get('nombre')?.invalid && materiaForm.get('nombre')?.touched" class="error-text">
+            Requerido
+          </small>
+        </div>
+
+        <!-- Selector de Lenguaje -->
+        <div class="form-group">
+          <label>Lenguaje Asociado</label>
+          <select formControlName="lenguaje_id" class="select-input">
+            <option [ngValue]="null" disabled>Selecciona un lenguaje</option>
+            <option *ngFor="let lang of lenguajes" [value]="lang.id">
+              {{ lang.nombre }}
+            </option>
+          </select>
+          <small *ngIf="materiaForm.get('lenguaje_id')?.invalid && materiaForm.get('lenguaje_id')?.touched" class="error-text">
+            Selecciona un lenguaje
+          </small>
+        </div>
+
+        <!-- Descripción -->
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea formControlName="descripcion" rows="3" placeholder="Descripción breve..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
+          <button type="submit" class="btn-save" [disabled]="materiaForm.invalid">Guardar</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

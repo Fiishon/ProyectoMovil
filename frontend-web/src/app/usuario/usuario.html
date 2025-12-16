@@ -1,0 +1,155 @@
+<div class="container">
+  
+  <div class="header-flex">
+    <div>
+      <h2>Gestión de Usuarios</h2>
+      <p class="subtitle">Administra estudiantes y administradores de la plataforma.</p>
+    </div>
+    
+    <div class="header-actions">
+      <!-- Buscador -->
+      <div class="search-box">
+        <input type="text" placeholder="Buscar..." (input)="onSearch($event)" class="form-control search-input">
+      </div>
+      <!-- Botón Agregar -->
+      <button class="btn-primary" (click)="openAddModal()">
+        <span>+</span> Nuevo Usuario
+      </button>
+    </div>
+  </div>
+
+  <!-- ESTADO DE CARGA -->
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando usuarios...</p>
+  </div>
+
+  <!-- TABLA DE USUARIOS -->
+  <div class="table-card" *ngIf="!isLoading">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Usuario</th>
+          <th>Correo Electrónico</th>
+          <th>Rol</th>
+          <th class="text-right">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let u of filteredUsers">
+          <td>
+            <div class="user-info">
+              <div class="avatar-circle">{{ u.nombre.charAt(0) }}</div>
+              <div>
+                <span class="user-name">{{ u.nombre }} {{ u.apellido_paterno }}</span>
+                <br>
+                <small class="user-sub">{{ u.apellido_materno }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ u.correo }}</td>
+          <td>
+            <span class="role-badge" [ngClass]="u.rol">
+              {{ u.rol | titlecase }}
+            </span>
+          </td>
+          <td class="text-right">
+            <div class="actions">
+              <button class="btn-icon edit" (click)="openEditModal(u)" title="Editar">✏️</button>
+              <button class="btn-icon delete" (click)="confirmDelete(u.id, $event)" title="Eliminar">🗑️</button>
+            </div>
+          </td>
+        </tr>
+        <tr *ngIf="filteredUsers.length === 0">
+          <td colspan="4" class="empty-state">No se encontraron usuarios.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- MODAL CREACIÓN/EDICIÓN -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      
+      <div class="modal-header">
+        <h3>{{ modalTitle }}</h3>
+        <button class="btn-close" (click)="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form [formGroup]="userForm" (ngSubmit)="saveUser()">
+          
+          <div class="options-grid" style="grid-template-columns: 1fr 1fr 1fr;">
+            <div class="form-group">
+              <label>Nombre <span style="color: red">*</span></label>
+              <input type="text" formControlName="nombre" class="form-control">
+              <small *ngIf="userForm.get('nombre')?.invalid && userForm.get('nombre')?.touched" class="error-text">Requerido</small>
+            </div>
+            <div class="form-group">
+              <label>Apellido P. <span style="color: red">*</span></label>
+              <input type="text" formControlName="apellido_paterno" class="form-control">
+            </div>
+            <div class="form-group">
+              <label>Apellido M.</label>
+              <input type="text" formControlName="apellido_materno" class="form-control">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Correo Electrónico <span style="color: red">*</span></label>
+            <input type="email" formControlName="correo" class="form-control" placeholder="ejemplo@correo.com">
+            <small *ngIf="userForm.get('correo')?.invalid && userForm.get('correo')?.touched" class="error-text">Correo inválido</small>
+          </div>
+
+          <div class="options-grid" style="grid-template-columns: 1fr 1fr;">
+            <div class="form-group">
+              <label>Rol <span style="color: red">*</span></label>
+              <select formControlName="rol" class="form-control">
+                <option value="estudiante">Estudiante</option>
+                <option value="admin">Administrador</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Contraseña</label>
+              <input type="password" formControlName="contraseña" class="form-control" placeholder="Mín 8 caracteres">
+              <small class="hint-text" *ngIf="isEditing">Dejar en blanco para no cambiar.</small>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
+            <button type="submit" class="btn-primary" [disabled]="userForm.invalid">
+              {{ isEditing ? 'Guardar Cambios' : 'Registrar' }}
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL BORRADO -->
+  <div class="modal-overlay" *ngIf="showDeleteModal">
+    <div class="modal-card delete-modal">
+      <div class="modal-header-danger">
+        <h3>🗑️ Eliminar Usuario</h3>
+      </div>
+      <div class="modal-body">
+        <p>¿Estás seguro de eliminar este usuario?</p>
+        <p class="modal-warning">Esta acción no se puede deshacer.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeDeleteModal()">Cancelar</button>
+        <button class="btn-danger-confirm" (click)="deleteUser()">Sí, Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast-container" [class.show]="notification.show" [class.error]="notification.type === 'error'">
+    <span class="toast-icon">{{ notification.type === 'success' ? '✅' : '❌' }}</span>
+    <span class="toast-message">{{ notification.message }}</span>
+  </div>
+
+</div>
